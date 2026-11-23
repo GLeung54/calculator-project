@@ -1,0 +1,213 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #101a33;
+  background: #e8ecfc;
+  font-synthesis: none;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  padding: clamp(12px, 3vh, 36px) 12px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #f4f5ff, #e6eafa 82%);
+}
+
+#root {
+  width: min(100%, 440px);
+  min-width: 0;
+}
+
+.calculator {
+  --gap: clamp(6px, 1.8vw, 9px);
+  --key-radius: clamp(10px, 3vw, 14px);
+  padding: clamp(14px, 4vw, 26px) clamp(9px, 2.6vw, 13px);
+  border: 2px solid #aab3d1;
+  border-radius: clamp(20px, 5vw, 29px);
+  background: #f2f4fd;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 10px 22px #3e518334;
+}
+
+.display {
+  min-width: 0;
+  margin-bottom: clamp(12px, 3.5vw, 20px);
+  padding: clamp(8px, 2.5vw, 13px);
+  border: 1px solid #a5b1dd;
+  border-radius: clamp(13px, 3vw, 18px);
+  background: #dce2fb;
+}
+
+.previous-line {
+  min-height: 26px;
+}
+
+.previous {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  overflow: hidden;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #384e99;
+  font: inherit;
+  font-size: clamp(0.875rem, 4vw, 1.25rem);
+  font-weight: 650;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(60px, 14vw, 82px);
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.entry[aria-invalid="true"] {
+  box-shadow: inset 0 -2px #aa283a;
+}
+
+.error {
+  margin: 6px 3px 2px;
+  color: #971f32;
+  font-size: 0.875rem;
+}
+
+.error:empty {
+  margin: 0;
+}
+
+.memory,
+.keypad {
+  display: grid;
+  gap: var(--gap);
+}
+
+.memory {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.8fr);
+  margin-bottom: clamp(12px, 3.5vw, 20px);
+}
+
+.keypad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(
+    6,
+    minmax(clamp(49px, min(13vw, 8vh), 68px), auto)
+  );
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.memory button,
+.keypad button {
+  padding: 3px;
+  border: 1px solid #98a6d3;
+  border-radius: var(--key-radius);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.memory button {
+  min-height: 44px;
+  background: #dfe4f7;
+  font-size: clamp(0.75rem, 3.5vw, 1.05rem);
+}
+
+.keypad button {
+  background: #f4f6fe;
+  font-size: clamp(1.45rem, 6vw, 2.2rem);
+  line-height: 1;
+}
+
+.keypad .utility {
+  background: #c9cdea;
+  font-size: clamp(0.8rem, 3.4vw, 1.15rem);
+}
+
+.keypad .advanced {
+  background: #bbc9ed;
+  border-color: #9baed8;
+  font-style: italic;
+}
+
+.advanced sup {
+  font-size: 0.55em;
+}
+
+.calculator button:disabled {
+  color: #4d5b79;
+  cursor: default;
+}
+
+.keypad .group {
+  background: #d8dff9;
+}
+
+.keypad .operator,
+.keypad .equals {
+  border-color: #3956af;
+  background: linear-gradient(160deg, #5875d1, #4562bd);
+  color: #fff;
+}
+
+.keypad .zero {
+  grid-column: span 2;
+}
+
+.keypad .equals {
+  grid-column: 4;
+  grid-row: 5 / span 2;
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+@media (hover: hover) {
+  .keypad button:enabled:hover {
+    filter: brightness(0.94);
+  }
+
+  .previous:hover {
+    background: #ccd5f8;
+    text-decoration: underline;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #2345a7;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
