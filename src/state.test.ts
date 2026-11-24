@@ -122,7 +122,7 @@ describe("radicand-first root entry", () => {
     const edit = insertRoot(answer, { start: 0, end: 0 })!;
     expect(edit.state.expression).toEqual({
       text: "root(0.3333333333333333, )",
-      carried: { start: 5, end: 23, value: answer.result.value },
+      carried: [{ start: 5, end: 23, value: answer.result.value }],
     });
     const indexed = insert(
       edit.state,

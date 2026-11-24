@@ -1,6 +1,8 @@
 import {
   evaluate,
   exceedsPowerNesting,
+  isSingleOperand,
+  type CarriedOperand,
   type Expression,
   type Evaluation,
 } from "./engine";
@@ -53,30 +55,61 @@ function replace(
   const { start, end } = selection;
   const { text, carried } = expression;
   const updated = text.slice(0, start) + inserted + text.slice(end);
-  if (!carried) return { text: updated };
+  const offset = inserted.length - (end - start);
+  const retained = carried?.flatMap((operand) => {
+    if (start < operand.end && end > operand.start) return [];
+    const shifted =
+      end <= operand.start
+        ? {
+            ...operand,
+            start: operand.start + offset,
+            end: operand.end + offset,
+          }
+        : operand;
 
-  let shifted = carried;
-  if (end <= carried.start) {
-    const offset = inserted.length - (end - start);
-    shifted = {
-      ...carried,
-      start: carried.start + offset,
-      end: carried.end + offset,
-    };
-  } else if (start < carried.end) {
-    return { text: updated };
-  }
-
-  // A number fragment adjoining the answer edits the whole visible literal.
-  const touchesNumber =
-    /[\d.e]/i.test(updated[shifted.start - 1] ?? "") ||
-    /[\d.e]/i.test(updated[shifted.end] ?? "");
-  return touchesNumber
-    ? { text: updated }
-    : { text: updated, carried: shifted };
+    // A number fragment adjoining an operand edits its visible literal.
+    const touchesNumber =
+      /[\d.e]/i.test(updated[shifted.start - 1] ?? "") ||
+      /[\d.e]/i.test(updated[shifted.end] ?? "");
+    return touchesNumber ? [] : [shifted];
+  });
+  return retained?.length
+    ? { text: updated, carried: retained }
+    : { text: updated };
 }
 
 export type Edit = { state: CalculatorState; caret: number };
+
+export function recallOperand(
+  state: CalculatorState,
+  selection: Selection,
+  stored: Pick<Result, "display" | "value">,
+): Edit | undefined {
+  if (state.mode !== "entry") return;
+  const text = state.expression.text;
+  const { start, end } = trimmedSelection(text, selection.start, selection.end);
+  const previous = text.slice(0, start).trimEnd();
+  const following = text.slice(end).trimStart();
+  if (
+    (previous &&
+      (!/[+−×÷*/(,^-]$/.test(previous) || /e[+−-]$/i.test(previous))) ||
+    (following && !/^[+−×÷*/^),-]/.test(following)) ||
+    (start !== end && !isSingleOperand(text.slice(start, end)))
+  )
+    return;
+
+  const expression = replace(state.expression, { start, end }, stored.display);
+  const operand: CarriedOperand = {
+    start,
+    end: start + stored.display.length,
+    value: stored.value,
+  };
+  expression.carried = [...(expression.carried ?? []), operand].sort(
+    (a, b) => a.start - b.start,
+  );
+  if (exceedsPowerNesting(expression)) return;
+  return { state: { mode: "entry", expression }, caret: operand.end };
+}
 
 export const isExpressionText = (text: string): boolean =>
   /^[\d\s.eort,+−×÷*/()^-]*$/i.test(text);
@@ -159,11 +192,13 @@ export function insert(
         mode: "entry",
         expression: {
           text: entry,
-          carried: {
-            start: prefix.length,
-            end: prefix.length + display.length,
-            value,
-          },
+          carried: [
+            {
+              start: prefix.length,
+              end: prefix.length + display.length,
+              value,
+            },
+          ],
         },
       },
       caret: entry.length,
@@ -257,11 +292,13 @@ export function insertRoot(
     state.mode === "answer"
       ? {
           text: state.result.display,
-          carried: {
-            start: 0,
-            end: state.result.display.length,
-            value: state.result.value,
-          },
+          carried: [
+            {
+              start: 0,
+              end: state.result.display.length,
+              value: state.result.value,
+            },
+          ],
         }
       : state.expression;
 

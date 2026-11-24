@@ -25,7 +25,7 @@ export type CarriedOperand = {
   value: Decimal;
 };
 
-export type Expression = { text: string; carried?: CarriedOperand };
+export type Expression = { text: string; carried?: readonly CarriedOperand[] };
 
 type ErrorCode =
   | "syntax"
@@ -81,14 +81,15 @@ class Parser {
   private position = 0;
   private operations = 0;
   private nesting = 0;
+  private carriedIndex = 0;
 
   constructor(
     private readonly expression: Expression,
     private readonly editing = false,
   ) {}
 
-  parse(): Node {
-    const node = this.sum();
+  parse(operandOnly = false): Node {
+    const node = operandOnly ? this.signedOperand() : this.sum();
     if (this.peek() !== "") throw new CalculationError("syntax");
     return node;
   }
@@ -144,7 +145,7 @@ class Parser {
   private signedOperand(): Node {
     const character = this.peek();
     if (
-      this.expression.carried?.start !== this.position &&
+      this.expression.carried?.[this.carriedIndex]?.start !== this.position &&
       (character === "+" || character === "-")
     ) {
       this.consumeOperator();
@@ -163,9 +164,11 @@ class Parser {
 
   private primary(): Node {
     const character = this.peek();
-    const { text, carried } = this.expression;
+    const { text } = this.expression;
+    const carried = this.expression.carried?.[this.carriedIndex];
     if (carried?.start === this.position) {
       this.position = carried.end;
+      this.carriedIndex++;
       return { kind: "number", value: carried.value };
     }
     if (character === "(") {
@@ -202,6 +205,17 @@ class Parser {
     const [literal, significand] = match;
     this.position += literal.length;
     return { kind: "number", value: parseNumber(literal, significand) };
+  }
+}
+
+export function isSingleOperand(text: string): boolean {
+  if (!/[\d.)]$/.test(text) || text.length > limits.length) return false;
+  try {
+    new Parser({ text }, true).parse(true);
+    return true;
+  } catch (error) {
+    if (!(error instanceof CalculationError)) throw error;
+    return false;
   }
 }
 

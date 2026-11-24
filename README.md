@@ -32,12 +32,14 @@ Run `npm test` for unit and component tests. For browser tests, run `npx playwri
 
 Milestone 1 is implemented. All 19 acceptance cases have passing automated evidence for grouped decimal arithmetic, keypad and keyboard input, error recovery, expression limits, and continuing from a result. See the [milestone 1 verification record](docs/milestone-1-verification.md).
 
-The calculator uses the [final keypad layout](docs/images/calculator-full-ui-v4.png). Use `^` for powers and `e` or EXP for scientific notation. To take the cube root of eight, enter `8`, press Root or `r`, enter `3`, and evaluate. The display shows `root(8, 3)`, which you can also type directly. Powers use superscripts and support up to two nested levels per calculation. Memory controls are visible and disabled until Milestone 3.
+The calculator uses the [final keypad layout](docs/images/calculator-full-ui-v4.png). Use `^` for powers and `e` or EXP for scientific notation. To take the cube root of eight, enter `8`, press Root or `r`, enter `3`, and evaluate. The display shows `root(8, 3)`, which you can also type directly. Powers use superscripts and support up to two nested levels per calculation.
 
 Milestone 2 was built from checkpoint `2d227c8` and passed independent automated verification for all 17 acceptance cases. The Milestone 1 regression checks also passed. See the [Milestone 2 verification record](docs/milestone-2-verification.md) for the implementation checks.
 
 Sprint 1 fixes decimal editing of scientific answers, blocks a third nested power at the operation limit, and preserves the selection when paste rejects an unsupported format. See the [Sprint 1 handoff](docs/completion-plan-2026-11-24.md#sprint-1-handoff).
 
-**Next step** · Build Sprint 2 memory from the independently verified Sprint 1 baseline. Enable Store, Recall, and Clear Memory, and verify that memory is tab-local and recalled values retain their working precision. Clipboard export and physical-phone checks remain pending.
+Sprint 2 adds tab-local memory and compact answers. Each recalled operand retains its working precision, and the answer line marks shortened values with `≈`. See the [Sprint 2 handoff](docs/completion-plan-2026-11-24.md#sprint-2-handoff) for verification.
+
+**Next step** · Implement clipboard export in Sprint 3 from the independently verified Sprint 2 baseline. Manual screen-reader and physical-phone checks remain pending.
 
 For a new chat, open this project folder and ask it to read this README and the document relevant to the task. Give it one outcome to work toward, such as a read-only review of the proof-of-concept acceptance cases.

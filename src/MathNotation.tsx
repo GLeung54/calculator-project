@@ -9,7 +9,7 @@ export function hasMathNotation(text: string): boolean {
 type NotationProps = {
   text: string;
   selection?: Selection;
-  carried?: CarriedOperand;
+  carried?: readonly CarriedOperand[];
 };
 
 // Format partial input as well as completed expressions. Source offsets remain
@@ -20,7 +20,7 @@ class Notation {
   constructor(
     private readonly text: string,
     private readonly selection?: Selection,
-    private readonly carried?: CarriedOperand,
+    private readonly carried?: readonly CarriedOperand[],
     private readonly offset = 0,
   ) {}
 
@@ -71,7 +71,7 @@ class Notation {
 
   private primary(depth: number): ReactNode {
     const start = this.position;
-    const { carried } = this;
+    const carried = this.carried?.find((operand) => operand.start === start);
     if (
       carried?.start === start &&
       this.next === "−" &&

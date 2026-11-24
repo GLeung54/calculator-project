@@ -42,7 +42,11 @@ export function offsetAtPoint(
   return offset;
 }
 
-export function placeMathCaret(view: HTMLElement, offset: number) {
+export function placeMathCaret(
+  view: HTMLElement,
+  offset: number,
+  scroll: boolean,
+) {
   const content = view.querySelector<HTMLElement>(".math-content")!;
   const caret = content.querySelector<HTMLElement>(".math-caret");
   const contentBounds = content.getBoundingClientRect();
@@ -69,6 +73,7 @@ export function placeMathCaret(view: HTMLElement, offset: number) {
     caret.style.height = `${bounds.height}px`;
   }
 
+  if (!scroll) return;
   const visible = view.getBoundingClientRect();
   if (x < visible.left + 3) view.scrollLeft -= visible.left + 3 - x;
   if (x > visible.right - 3) view.scrollLeft += x - visible.right + 3;

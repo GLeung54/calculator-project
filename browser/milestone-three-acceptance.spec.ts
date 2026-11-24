@@ -111,8 +111,7 @@ test.fixme("AC-60 reports a denied clipboard write and preserves the calculation
     .toBe("5");
 });
 
-// Enable the memory workflows when the keypad's memory controls are active.
-test.fixme("AC-61 isolates memory between related tabs and resets a reloaded tab", async ({
+test("AC-61 isolates memory between related tabs and resets a reloaded tab", async ({
   page,
 }) => {
   await store(page, "6*7");
@@ -216,7 +215,7 @@ test("AC-65 displays and copies zero without a minus sign", async ({
     .toBe("0");
 });
 
-test.fixme("AC-66 replaces a selected power base and clears memory without changing it", async ({
+test("AC-66 replaces a selected power base and clears memory without changing it", async ({
   page,
 }) => {
   await store(page, "1-3");
@@ -236,7 +235,7 @@ test.fixme("AC-66 replaces a selected power base and clears memory without chang
   await expect(entry(page)).toHaveValue("");
 });
 
-test.fixme("AC-67 retains working precision in three recalled operands", async ({
+test("AC-67 retains working precision in three recalled operands", async ({
   page,
 }) => {
   await store(page, "1/3");
@@ -244,6 +243,12 @@ test.fixme("AC-67 retains working precision in three recalled operands", async (
     if (index > 0) await button(page, "Add").click();
     await button(page, "Recall").click();
   }
+  await expect(entry(page)).toHaveValue("3.333333e−1+3.333333e−1+3.333333e−1");
+  await button(page, "Clear Memory").click();
+  await button(page, "Equals").click();
+  await expect(answer(page)).toHaveValue("1");
+  await button(page, "Store").click();
+  await page.getByRole("button", { name: /Edit previous expression/ }).click();
   await button(page, "Equals").click();
   await expect(answer(page)).toHaveValue("1");
 });

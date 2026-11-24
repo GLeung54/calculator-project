@@ -222,7 +222,8 @@ test("AC-43 and AC-44 continue from a precise answer and a negative power base",
   await page.goto("/");
   await page.keyboard.type("1/3");
   await page.keyboard.press("Enter");
-  await expect(answer(page)).toHaveValue("0.3333333333333333");
+  await expect(answer(page)).toHaveValue("3.333333e−1");
+  await expect(page.getByRole("status")).toContainText("approximately");
   await pressKeys(page, ["Multiply", "3", "Equals"]);
   await expect(answer(page)).toHaveValue("1");
 

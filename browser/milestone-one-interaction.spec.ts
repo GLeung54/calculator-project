@@ -60,7 +60,7 @@ test("AC-41 preserves the answer until an operator starts a new calculation", as
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Equals" }).click();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Delete" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Store" })).toBeFocused();
   await expect(previous).toHaveText("1+2");
   await expect(result).toHaveValue("3");
 
@@ -108,6 +108,10 @@ test("REQ-03 keyboard activation keeps focus on a tabbed keypad button", async (
   await page.goto("/");
   const entry = page.getByRole("textbox", { name: "Expression" });
   await expect(entry).toBeFocused();
+  for (const name of ["Store", "Recall", "Clear Memory"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name, exact: true })).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   const remove = page.getByRole("button", { name: "Delete" });
   await expect(remove).toBeFocused();
@@ -131,14 +135,14 @@ test("REQ-03 keyboard activation keeps focus on a tabbed keypad button", async (
   await expect(root).toBeFocused();
 });
 
-test("the final layout reserves the memory controls and places Equals beside the two bottom rows", async ({
+test("the final layout includes memory controls and places Equals beside the two bottom rows", async ({
   page,
 }) => {
   await page.goto("/");
   for (const name of ["Store", "Recall", "Clear Memory"]) {
     const button = page.getByRole("button", { name, exact: true });
     await expect(button).toBeVisible();
-    await expect(button).toBeDisabled();
+    await expect(button).toBeEnabled();
   }
   const bounds = async (name: string) =>
     (await page.getByRole("button", { name, exact: true }).boundingBox())!;

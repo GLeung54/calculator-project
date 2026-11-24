@@ -135,6 +135,28 @@ body {
   pointer-events: none;
 }
 
+.math-viewport.answer-notation {
+  overflow: hidden;
+  font-size: calc(var(--entry-font-size) * var(--answer-scale, 1));
+}
+
+.answer-measure {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: var(--entry-font-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.18;
+}
+
+.answer-measure > span {
+  display: block;
+  width: max-content;
+}
+
 .math-content {
   position: relative;
   flex: none;
@@ -219,7 +241,20 @@ body {
 
 .memory {
   grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.8fr);
+}
+
+.memory-panel {
   margin-bottom: clamp(12px, 3.5vw, 20px);
+}
+
+.memory-feedback {
+  margin: 0;
+  color: #384e99;
+  font-size: 0.8rem;
+}
+
+.memory-feedback:not(:empty) {
+  margin-top: 4px;
 }
 
 .keypad {

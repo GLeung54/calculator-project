@@ -1,6 +1,9 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import type { MouseEvent, PointerEvent } from "react";
+import type { CSSProperties, MouseEvent, PointerEvent } from "react";
+import { announceAnswer } from "./answer-format";
+import { useAnswerFit } from "./answer-fit";
 import { hasMathNotation, MathNotation } from "./MathNotation";
+import { MemoryControls } from "./MemoryControls";
 import { offsetAtPoint, placeMathCaret } from "./math-selection";
 import {
   canEnterExponent,
@@ -65,6 +68,7 @@ export function Calculator() {
     end: 0,
   });
   const input = useRef<HTMLInputElement>(null);
+  const entryBox = useRef<HTMLDivElement>(null);
   const mathView = useRef<HTMLDivElement>(null);
   const dragAnchor = useRef<number | null>(null);
   const pendingCaret = useRef<number | null>(null);
@@ -72,7 +76,16 @@ export function Calculator() {
 
   const answer = state.mode === "answer";
   const error = state.mode === "entry" ? state.error : undefined;
-  const value = displayed(state);
+  const answerFit = useAnswerFit(
+    answer ? state.result.display : undefined,
+    entryBox,
+  );
+  const value = answerFit?.format.text ?? displayed(state);
+  // Manual result edits start from the visible text; operations keep the working value.
+  const editingState =
+    answer && value !== state.result.display
+      ? { ...state, result: { ...state.result, display: value } }
+      : state;
   const formatted = hasMathNotation(value);
   const caret = visibleSelection.start;
   const fields = answer ? undefined : rootFields(value, caret);
@@ -95,9 +108,9 @@ export function Calculator() {
         field.selectionDirection === "backward"
           ? field.selectionStart
           : field.selectionEnd;
-      placeMathCaret(mathView.current, edge ?? value.length);
+      placeMathCaret(mathView.current, edge ?? value.length, !answer);
     }
-  }, [state, visibleSelection, value.length]);
+  }, [state, visibleSelection, value, answer, answerFit?.scale]);
 
   function selection() {
     return {
@@ -211,7 +224,7 @@ export function Calculator() {
 
     const rootShortcut =
       key.toLowerCase() === "r"
-        ? insertRoot(state, selection(), true)
+        ? insertRoot(editingState, selection(), true)
         : undefined;
     if (rootShortcut) {
       event.preventDefault();
@@ -223,14 +236,14 @@ export function Calculator() {
       setState(submit);
     } else if (deleteKey) {
       event.preventDefault();
-      apply(erase(state, selection()));
+      apply(erase(editingState, selection()));
     } else if (
       !fromDisplay ||
       (key.length === 1 &&
         (answer || key === "^" || /[a-z]/i.test(key) || !isExpressionText(key)))
     ) {
       event.preventDefault();
-      apply(insert(state, selection(), key));
+      apply(insert(editingState, selection(), key));
     }
   });
 
@@ -248,12 +261,12 @@ export function Calculator() {
     } else if (key === "Clear") {
       apply({ state: emptyEntry(), caret: 0 });
     } else if (key === "Delete") {
-      apply(erase(state, selection()));
+      apply(erase(editingState, selection()));
     } else if (key === "root") {
-      apply(insertRoot(state, selection()));
+      apply(insertRoot(editingState, selection()));
       input.current?.focus();
     } else if (!advanceRoot(key)) {
-      apply(insert(state, selection(), key));
+      apply(insert(editingState, selection(), key));
     }
     if (mouse) input.current?.focus();
   }
@@ -310,10 +323,26 @@ export function Calculator() {
             </button>
           )}
         </div>
-        <div className={formatted ? "entry-wrap math-entry" : "entry-wrap"}>
+        <div
+          className={formatted ? "entry-wrap math-entry" : "entry-wrap"}
+          ref={entryBox}
+        >
+          {answerFit?.samples}
           {formatted && (
-            <div className="math-viewport" aria-hidden="true" ref={mathView}>
+            <div
+              className={
+                answer ? "math-viewport answer-notation" : "math-viewport"
+              }
+              style={
+                answerFit
+                  ? ({ "--answer-scale": answerFit.scale } as CSSProperties)
+                  : undefined
+              }
+              aria-hidden="true"
+              ref={mathView}
+            >
               <div className="math-content">
+                {answerFit?.format.approximate && "≈"}
                 <MathNotation
                   text={value}
                   selection={visibleSelection}
@@ -393,17 +422,20 @@ export function Calculator() {
           {error?.message}
         </p>
         <div className="visually-hidden" role="status">
-          {answer ? `Result: ${value}` : ""}
+          {answerFit ? announceAnswer(answerFit.format) : ""}
         </div>
       </div>
 
-      <div className="memory" role="group" aria-label="Calculator memory">
-        {["Store", "Recall", "Clear Memory"].map((label) => (
-          <button key={label} type="button" disabled>
-            {label}
-          </button>
-        ))}
-      </div>
+      <MemoryControls
+        state={state}
+        answerText={value}
+        selection={selection}
+        onRecall={(edit) => {
+          apply(edit);
+          input.current?.focus({ preventScroll: true });
+        }}
+        onPointerDown={keepSelection}
+      />
 
       <div className="keypad" role="group" aria-label="Calculator keypad">
         {keypad.map(({ key, label, face, style }) => (
