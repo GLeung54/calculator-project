@@ -12,7 +12,11 @@ Use the [full calculator mockup](images/calculator-full-ui-v4.png) from mileston
 
 Focus the expression field when the calculator opens. If a browser or preview blocks autofocus, accept calculation keys delivered to the page and try to focus the expression field on the first keystroke. Keep Tab navigation and focused controls working normally.
 
-Display multiplication, division, and minus as `×`, `÷`, and `−` as the user enters an expression. Accept the keyboard equivalents `*`, `/`, and `-` in typing and paste. For milestone 1, ignore typed letters and reject pasted text containing unsupported characters while preserving the expression and selection.
+Display multiplication, division, and minus as `×`, `÷`, and `−` as the user enters an expression. Accept the keyboard equivalents `*`, `/`, and `-` in typing and paste. Ignore unsupported typed letters and reject pasted text containing unsupported characters while preserving the expression and selection. Milestone 2 accepts `root` and the scientific exponent marker `e`.
+
+Paste accepts one plain value or expression. If spreadsheet cells, line breaks, or a thousands separator are present, show format guidance and preserve the selection so the user can paste a replacement. The comma between root arguments remains valid.
+
+Typeset powers as superscripts and scientific notation with a raised power of ten. Display roots as `root(value, index)`. Use the same formatting in the editable expression and the previous-expression line. Keep keyboard syntax for input and clipboard round trips. The Power control shows an empty exponent as a square. The Root control shows an empty argument inside the function's parentheses. Clicking formatted text places the editing caret at the corresponding position.
 
 Enter in the expression field and the prominent equals button submit the same expression. Keypad buttons insert at the caret or replace the selection. After a mouse click on an entry button, return focus to the field with the caret after the inserted text. Tabbed buttons keep their native Enter and Space activation. On a touchscreen, keep the on-screen keypad usable without requiring the device keyboard to open. Label the backspace symbol with Delete and place Clear next to Delete. Backspace and Delete remove the character before the caret or the selection. Clear empties the expression and makes it ready for entry. Place errors below the expression in the feedback area. For division by zero, use guidance such as “Cannot divide by zero. Change the divisor and try again.” An edit clears stale feedback. Use a labeled input and native buttons with visible focus from the first milestone.
 
@@ -22,7 +26,7 @@ While a successful result is displayed, the next action determines what goes int
 | --- | --- |
 | Arithmetic operator | Start with the previous result. For example, pressing `+` after `3` starts `3 +`. |
 | Opening parenthesis | Pressing `(` after `42` starts `(42` with the caret at the end so the user can finish the group. |
-| Decimal point | For `42`, start editable `42.`. For `4.2`, enter editing at the end of `4.2`, ready to extend it. A result in scientific notation also opens for editing as displayed. |
+| Decimal point | For `42`, start editable `42.`. For `4.2`, enter editing at the end of `4.2`, ready to extend it. For a scientific answer, add a point to the coefficient if needed and place the caret at the end of the coefficient before the exponent. |
 | Digit, paste, closing parenthesis, equals, or Tab into the field | Preserve the expression and result. |
 | Delete or Backspace | Edit the displayed value and erase its final character. For example, `42` becomes editable `4` with the caret at the end. Clear empties the entry in one step. |
 | Activate the smaller previous-expression line | Restore it to the main line for editing. |
@@ -35,11 +39,12 @@ The [full calculator mockup](images/calculator-full-ui-v4.png) shows the shared 
 
 | Control | Planned interaction |
 | --- | --- |
-| **xʸ** | Enter a base, press the power key, then enter the exponent in the main display. For example, pressing `2`, the power key, and `5` enters `2^5`. |
-| **ʸ√x** | Insert a root template in the main display with two editable positions. Enter the root index `y` first, then the value `x` under the root. Both positions can be selected on screen or reached by keyboard. For example, enter `3` and `27` for `root(3, 27)`. Provide short labels while entering the root. |
+| **xʸ** | Enter a base, press the power key or type `^`, then enter the exponent. After a result, this uses the working answer as one operand. |
+| **ʸ√x** | Enter the radicand, activate Root, then type the index. Root uses the selection, the number or group immediately before the caret, or the displayed answer at working precision. For example, `8`, Root or `r`, `3` displays `root(8, 3)`. Press Enter or equals to get `2`. Use `)` after the index to move past the closing parenthesis. Without a radicand, the Root button opens `root(, )` at the first argument. Use Tab or comma to move to the index. Select Radicand or Index to edit either argument. The full function can also be typed or pasted. If an argument is invalid, correct it and retry. |
+| **EXP** | In the shared display, insert `e` after a mantissa, then enter the signed or unsigned integer exponent. The keyboard accepts `e` or `E`, and paste accepts complete scientific literals. The exponent sign is part of the literal. |
 | **Store**, **Recall**, **Clear Memory** | Store saves the current successful answer. Recall inserts the stored value into the expression as one operand. Clear Memory empties the slot. Show a small `Memory set` indicator while a value is stored. The main Clear button resets the calculation and preserves the stored value. |
 
-After evaluation, the shared display shows the completed expression on the smaller line and the new answer on the main line. The mockup shows `2^5 + root(3, 27)` producing `35`, with an empty memory slot.
+After evaluation, the shared display shows the typeset completed expression on the smaller line and the new answer on the main line. The keyboard expression `2^5 + root(27, 3)` displays as 2⁵ + root(27, 3) and gives `35`.
 
 ## Architecture
 
@@ -62,7 +67,7 @@ Decimal evaluator and result formatter
 
 The browser is the environment that runs the interface, state, and engine on the device. The local development server or a future host supplies the app files. Both keypad and keyboard inputs follow the same state and calculation path.
 
-The parser and evaluator use an explicit grammar. Multiplication and division share a precedence level and run left to right, as do addition and subtraction. A later power rule associates right to left and binds before an ungrouped leading minus. A root is an expression operand. Implicit multiplication and other shorthand stay outside the first build. Return structured success and error results so the interface can explain invalid input and domain errors consistently.
+The parser and evaluator use an explicit grammar. Multiplication and division share a precedence level and run left to right, as do addition and subtraction. Powers associate right to left and bind before an ungrouped leading minus. Count nested powers along each branch and block an edit that would create a third level, including in a grouped base or exponent. The evaluator also enforces the limit. Separate powers and scientific notation add no power depth to one another. A root is an expression operand. Return structured success and error results so the interface can explain invalid input and domain errors consistently.
 
 Before evaluation, check the source length. Count operations as the parser recognizes them, and check nesting as each group opens. Return a specific limit error as soon as one is exceeded. Check the currently submitted expression, including any portion pasted into the field.
 
@@ -71,7 +76,7 @@ Before evaluation, check the source length. Count operations as the parser recog
 | Decision | Rationale and follow-up |
 | --- | --- |
 | TypeScript, React, and Vite | Keep the proposed stack. A static Vite build gives us a local preview and a path to later hosting. A single React view is enough for this project. Use npm and commit the lockfile once dependencies are installed. [Vite guide](https://vite.dev/guide/) |
-| Decimal arithmetic | Use `decimal.js` as the implementation candidate. Read literals as decimal strings, keep extra working precision, and round the final display to 16 significant digits with ties to even. Check input and output range explicitly. Begin with enough working precision to retain small terms when inputs span the proposed range. Validate it against cancellation, range boundaries, powers, and roots before fixing the working precision. The first probe should include `(1 + 1e-99) - 1` once scientific notation is available. [decimal.js API](https://mikemcl.github.io/decimal.js/) |
+| Decimal arithmetic | Use `decimal.js` with 256 working significant digits. For nonzero literals, count written mantissa digits after leading zeros. Exponent digits do not count. Check input range and check the final result before and after rounding to 16 significant digits with ties to even. Use scientific display when the decimal exponent is at most −20 or at least 16. Preserve the working value for continuation. [decimal.js API](https://mikemcl.github.io/decimal.js/) |
 | Memory lifetime | Hold the working value in React state, scoped to the open page. Recall inserts it as a single operand and preserves the calculation precision even when its visible label is rounded. Reload and a new tab start empty. |
 | Local delivery | Use the loopback interface for development and preview the production build locally for acceptance. The browser loads the built assets and evaluates the expression on the device. No remote hosting is needed for the first milestone. [Vite deployment guide](https://vite.dev/guide/static-deploy.html) |
 | Engineering workflow | Use local Git and small commits. Run TypeScript checks, ESLint, and Prettier locally. Introduce GitHub Actions when the project has a GitHub remote. |
@@ -89,6 +94,11 @@ Before evaluation, check the source length. Count operations as the parser recog
 | AC-43 to AC-45 | Engine and component checks for working-precision continuation, negative results as a single operand, and counting powers and roots. |
 | AC-47 to AC-48 | Component and browser checks for decimal and parenthesis entry after a result, editing the previous expression, and changing between mouse and keyboard without losing the insertion point. |
 | AC-49 | Browser check for entering the same combined power and root expression from the keypad and keyboard, then displaying the answer on the shared display. |
+| AC-50 to AC-52 | State and browser checks for radicand-first entry, function notation, keypad and keyboard activation, grouping, working-precision continuation, and invalid-index recovery. |
+| AC-56 | Engine and browser checks for two nested powers, separate powers, and blocking a third nested level from keyboard, keypad, or paste. |
+| AC-53 to AC-55, AC-57 to AC-58 | Browser clipboard round trips for answers and expressions, including scientific notation, formatting, and continuation with working precision. Check keyboard commands and try the platform's selection and clipboard menu on a touch device during local MVP verification. |
+| AC-59 to AC-63 | Check clipboard rejection and recovery, tab isolation, and keyboard Backspace in a browser. Use a physical phone to check interruption and rotation during an error recovery. |
+| AC-64 to AC-68 | Check final versus intermediate range and precision cancellation in the engine. Verify selection replacement, repeated precision-preserving recall, and a clipboard round trip without access to the original memory slot. |
 
 Use the development computer and a local Chromium browser as the initial reference environment. Record the hardware and browser version when measuring performance. Playwright is for browser workflows and repeatable checks. Screen-reader behavior is verified manually. [Vitest guide](https://vitest.dev/guide/) · [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) · [Playwright guide](https://playwright.dev/docs/intro)
 

@@ -49,6 +49,24 @@ body {
   min-height: 26px;
 }
 
+.exponent-entry {
+  display: block;
+  min-height: 26px;
+  padding: 2px 7px;
+  border: 1px solid #94a5df;
+  border-radius: 6px;
+  background: #f1f4ff;
+  color: #263d80;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.exponent-entry:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+
 .previous {
   display: block;
   width: 100%;
@@ -67,21 +85,97 @@ body {
   white-space: nowrap;
 }
 
+.entry-wrap {
+  --entry-height: clamp(60px, 14vw, 82px);
+  --entry-font-size: clamp(2rem, 8vw, 3.5rem);
+  position: relative;
+}
+
 .entry {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: clamp(60px, 14vw, 82px);
+  min-height: var(--entry-height);
   padding: 2px 3px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-size: var(--entry-font-size);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.math-entry .entry {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  color: transparent;
+  caret-color: transparent;
+}
+
+.math-entry .entry::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.math-viewport {
+  display: flex;
+  align-items: center;
+  min-height: var(--entry-height);
+  padding: 5px 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: var(--entry-font-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.18;
+  pointer-events: none;
+}
+
+.math-content {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.math-history {
+  display: flex;
+  justify-content: flex-end;
+  line-height: 1.25;
+}
+
+.math-notation {
+  white-space: pre;
+}
+
+.math-power {
+  position: relative;
+  top: -0.65em;
+  font-size: 0.64em;
+  vertical-align: baseline;
+}
+
+.math-placeholder {
+  opacity: 0.65;
+}
+
+.math-selected {
+  background: #a7b9f8;
+}
+
+.math-caret {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  width: 2px;
+  background: #2345a7;
+}
+
+.math-entry:focus-within .math-caret {
+  display: block;
 }
 
 .entry[aria-invalid="true"] {
@@ -96,6 +190,25 @@ body {
 
 .error:empty {
   margin: 0;
+}
+
+.root-fields {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.root-fields button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #98a6d3;
+  border-radius: 8px;
+  background: #f4f6fe;
+  color: #263d80;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
 }
 
 .memory,
@@ -150,13 +263,19 @@ button {
 }
 
 .keypad .advanced {
-  background: #bbc9ed;
-  border-color: #9baed8;
+  background: linear-gradient(160deg, #3e5fc7, #2446ac);
+  border-color: #2949a7;
+  color: #fff;
   font-style: italic;
 }
 
 .advanced sup {
   font-size: 0.55em;
+}
+
+.keypad .root-key {
+  font-size: clamp(1rem, 4.5vw, 1.6rem);
+  font-style: normal;
 }
 
 .calculator button:disabled {

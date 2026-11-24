@@ -23,7 +23,7 @@ describe("basic decimal arithmetic", () => {
     expect(evaluate({ text })).toMatchObject({ kind: "result", display });
   });
 
-  it.each(["(2 + 3", "2 +", "1.2.3", "2(3)", "1e2", "2^3", "root(2,4)"])(
+  it.each(["(2 + 3", "2 +", "1.2.3", "2(3)", "1e", "2^", "root(2,)"])(
     "AC-09 rejects invalid or deferred syntax %s",
     (text) => {
       expect(evaluate({ text })).toMatchObject({

@@ -25,14 +25,19 @@ Run `npm test` for unit and component tests. For browser tests, run `npx playwri
 | [Phase 1 planning](docs/phase-1-planning.md)         | Scope, risks, and why we chose a local browser prototype.                  |
 | [Phase 2 requirements](docs/phase-2-requirements.md) | Expected calculator behavior, acceptance cases, and milestone boundaries.  |
 | [Phase 3 system design](docs/phase-3-design.md)      | Keypad sketch, app architecture, and verification plan.                    |
+| [Hosted pilot plan](docs/hosted-pilot-plan.md)       | Deployment requirements, hosting setup, and launch checks.                 |
 | [Working agreements](AGENTS.md)                      | Guidance for people and agents working in this repository.                 |
 
 ## Current status
 
 Milestone 1 is implemented. All 19 acceptance cases have passing automated evidence for grouped decimal arithmetic, keypad and keyboard input, error recovery, expression limits, and continuing from a result. See the [milestone 1 verification record](docs/milestone-1-verification.md).
 
-The calculator uses the [final keypad layout](docs/images/calculator-full-ui-v4.png) from milestone 1 onward. Power, root, and memory controls are visible and disabled until their respective milestones.
+The calculator uses the [final keypad layout](docs/images/calculator-full-ui-v4.png). Use `^` for powers and `e` or EXP for scientific notation. To take the cube root of eight, enter `8`, press Root or `r`, enter `3`, and evaluate. The display shows `root(8, 3)`, which you can also type directly. Powers use superscripts and support up to two nested levels per calculation. Memory controls are visible and disabled until Milestone 3.
 
-**Next step** · Build milestone 2. The project owner confirmed that the milestone 1 walkthrough worked as expected. Enable powers and roots, add scientific-notation input, and verify the precision and range rules against the milestone 2 acceptance cases. Rerun milestone 1 checks. Milestone 3 covers memory and local MVP verification.
+Milestone 2 was built from checkpoint `2d227c8` and passed independent automated verification for all 17 acceptance cases. The Milestone 1 regression checks also passed. See the [Milestone 2 verification record](docs/milestone-2-verification.md) for the implementation checks.
+
+Sprint 1 fixes decimal editing of scientific answers, blocks a third nested power at the operation limit, and preserves the selection when paste rejects an unsupported format. See the [Sprint 1 handoff](docs/completion-plan-2026-11-24.md#sprint-1-handoff).
+
+**Next step** · Build Sprint 2 memory from the independently verified Sprint 1 baseline. Enable Store, Recall, and Clear Memory, and verify that memory is tab-local and recalled values retain their working precision. Clipboard export and physical-phone checks remain pending.
 
 For a new chat, open this project folder and ask it to read this README and the document relevant to the task. Give it one outcome to work toward, such as a read-only review of the proof-of-concept acceptance cases.

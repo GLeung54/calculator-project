@@ -33,7 +33,7 @@ test("normalizes pasted operators and preserves the selection when rejecting inv
   await page.keyboard.type("12+34");
   await entry.press("Shift+ArrowLeft");
   await entry.press("Shift+ArrowLeft");
-  await paste(page, "1e3");
+  await paste(page, "1apple3");
   await expect(entry).toHaveValue("12+34");
   await paste(page, "6*3/2-1");
   await expect(entry).toHaveValue("12+6×3÷2−1");
@@ -115,6 +115,11 @@ test("REQ-03 keyboard activation keeps focus on a tabbed keypad button", async (
   const clear = page.getByRole("button", { name: "Clear", exact: true });
   await expect(clear).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Power" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const root = page.getByRole("button", { name: "Root" });
+  await expect(root).toBeFocused();
+  await page.keyboard.press("Tab");
   const open = page.getByRole("button", { name: "Open parenthesis" });
   await expect(open).toBeFocused();
   await page.keyboard.press("Enter");
@@ -123,14 +128,14 @@ test("REQ-03 keyboard activation keeps focus on a tabbed keypad button", async (
   await page.keyboard.press("Space");
   await expect(entry).toHaveValue("((");
   await page.keyboard.press("Shift+Tab");
-  await expect(clear).toBeFocused();
+  await expect(root).toBeFocused();
 });
 
-test("the final layout reserves the advanced controls and places Equals beside the two bottom rows", async ({
+test("the final layout reserves the memory controls and places Equals beside the two bottom rows", async ({
   page,
 }) => {
   await page.goto("/");
-  for (const name of ["Store", "Recall", "Clear Memory", "Power", "Root"]) {
+  for (const name of ["Store", "Recall", "Clear Memory"]) {
     const button = page.getByRole("button", { name, exact: true });
     await expect(button).toBeVisible();
     await expect(button).toBeDisabled();
