@@ -233,6 +233,33 @@ body {
   font-weight: 650;
 }
 
+.clipboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.clipboard-actions button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #98a6d3;
+  border-radius: 8px;
+  background: #f4f6fe;
+  color: #263d80;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.clipboard-feedback {
+  margin: 4px 0 0;
+  color: #263d80;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
 .memory,
 .keypad {
   display: grid;

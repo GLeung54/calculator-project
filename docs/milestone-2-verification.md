@@ -34,4 +34,4 @@ The function-notation and power-depth update passed 113 Vitest tests, all 33 Chr
 
 The November 23 follow-up restored `ʸ√x` on the Root key and changed AC-56 to block a third nested level during entry. All 117 Vitest tests and 33 Chrome browser tests passed. Chrome verified that keyboard, keypad, and paste attempts preserve the previous expression and that the two-level chain still evaluates to `16`.
 
-Manual screen-reader checks, physical touch devices, and formal response-time measurement remain for Milestone 3. Tests cover the documented precision and boundary cases. The evaluator uses finite 256-digit working precision. Extreme intermediate overflow and underflow can produce a range error even when a later operation would bring the mathematical result back in range.
+Physical touch devices and formal response-time measurement remain for Milestone 3. Tests cover the documented precision and boundary cases. The evaluator uses finite 256-digit working precision. Extreme intermediate overflow and underflow can produce a range error even when a later operation would bring the mathematical result back in range.

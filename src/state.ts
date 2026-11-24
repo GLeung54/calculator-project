@@ -1,3 +1,4 @@
+import { expressionSource } from "./clipboard";
 import {
   evaluate,
   exceedsPowerNesting,
@@ -83,7 +84,7 @@ export type Edit = { state: CalculatorState; caret: number };
 export function recallOperand(
   state: CalculatorState,
   selection: Selection,
-  stored: Pick<Result, "display" | "value">,
+  stored: Pick<Result, "display" | "value"> & { source?: string },
 ): Edit | undefined {
   if (state.mode !== "entry") return;
   const text = state.expression.text;
@@ -103,6 +104,7 @@ export function recallOperand(
     start,
     end: start + stored.display.length,
     value: stored.value,
+    ...(stored.source === undefined ? {} : { source: stored.source }),
   };
   expression.carried = [...(expression.carried ?? []), operand].sort(
     (a, b) => a.start - b.start,
@@ -185,6 +187,7 @@ export function insert(
   }
 
   if (formatted === "(" || /^[+−×÷^]$/.test(formatted)) {
+    const source = expressionSource(state.expression);
     const prefix = formatted === "(" ? "(" : "";
     const entry = prefix ? prefix + display : display + formatted;
     return {
@@ -197,6 +200,7 @@ export function insert(
               start: prefix.length,
               end: prefix.length + display.length,
               value,
+              ...(source === undefined ? {} : { source }),
             },
           ],
         },
@@ -288,6 +292,8 @@ export function insertRoot(
   selection: Selection,
   requireOperand = false,
 ): Edit | undefined {
+  const source =
+    state.mode === "answer" ? expressionSource(state.expression) : undefined;
   const expression: Expression =
     state.mode === "answer"
       ? {
@@ -297,6 +303,7 @@ export function insertRoot(
               start: 0,
               end: state.result.display.length,
               value: state.result.value,
+              ...(source === undefined ? {} : { source }),
             },
           ],
         }

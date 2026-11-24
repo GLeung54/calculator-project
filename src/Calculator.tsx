@@ -2,6 +2,7 @@ import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent } from "react";
 import { announceAnswer } from "./answer-format";
 import { useAnswerFit } from "./answer-fit";
+import { expressionSource, plainCalculatorText } from "./clipboard";
 import { hasMathNotation, MathNotation } from "./MathNotation";
 import { MemoryControls } from "./MemoryControls";
 import { offsetAtPoint, placeMathCaret } from "./math-selection";
@@ -63,6 +64,12 @@ const keypad = [
 
 export function Calculator() {
   const [state, setState] = useState(emptyEntry);
+  const [copyNotice, setCopyNotice] = useState<{
+    state: typeof state;
+    message: string;
+    failed: boolean;
+  }>();
+  const activeCopyNotice = copyNotice?.state === state ? copyNotice : undefined;
   const [visibleSelection, setVisibleSelection] = useState<Selection>({
     start: 0,
     end: 0,
@@ -276,6 +283,29 @@ export function Calculator() {
     if (event.pointerType === "mouse") event.preventDefault();
   }
 
+  async function copy(text: string | undefined, label: string) {
+    if (text === undefined) {
+      setCopyNotice({
+        state,
+        message:
+          "Cannot copy the expression at full precision within the calculator limits. You can copy the answer.",
+        failed: true,
+      });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyNotice({ state, message: `${label} copied.`, failed: false });
+    } catch {
+      setCopyNotice({
+        state,
+        message:
+          "Could not copy. Use your browser’s copy command on the display.",
+        failed: true,
+      });
+    }
+  }
+
   return (
     <main className="calculator" aria-labelledby="calculator-title">
       <h1 id="calculator-title" className="visually-hidden">
@@ -368,6 +398,25 @@ export function Calculator() {
             inputMode="none"
             readOnly={answer}
             value={value}
+            onCopy={(event) => {
+              const { start, end } = selection();
+              if (start === end) return;
+              event.preventDefault();
+              const text =
+                !answer && start === 0 && end === value.length
+                  ? expressionSource(state.expression)
+                  : plainCalculatorText(value.slice(start, end));
+              if (text !== undefined) {
+                event.clipboardData.setData("text/plain", text);
+              } else {
+                setCopyNotice({
+                  state,
+                  message:
+                    "Cannot copy the expression at full precision within the calculator limits.",
+                  failed: true,
+                });
+              }
+            }}
             onSelect={() => setVisibleSelection(selection())}
             onPointerDown={formatted ? selectMathPoint : undefined}
             onPointerMove={
@@ -419,7 +468,8 @@ export function Calculator() {
           </div>
         )}
         <p id="calculation-error" className="error" role="alert">
-          {error?.message}
+          {error?.message ??
+            (activeCopyNotice?.failed ? activeCopyNotice.message : "")}
         </p>
         <div className="visually-hidden" role="status">
           {answerFit ? announceAnswer(answerFit.format) : ""}
@@ -451,6 +501,31 @@ export function Calculator() {
           </button>
         ))}
       </div>
+      {value && (
+        <div className="clipboard-actions" role="group" aria-label="Clipboard">
+          {answer && (
+            <button
+              type="button"
+              onClick={() => void copy(plainCalculatorText(value), "Answer")}
+            >
+              Copy Answer
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              void copy(expressionSource(state.expression), "Expression")
+            }
+          >
+            Copy Expression
+          </button>
+        </div>
+      )}
+      {activeCopyNotice && !activeCopyNotice.failed && (
+        <p className="clipboard-feedback" role="status">
+          {activeCopyNotice.message}
+        </p>
+      )}
     </main>
   );
 }

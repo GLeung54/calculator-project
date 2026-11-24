@@ -80,8 +80,7 @@ test("AC-59 accepts a plain replacement and preserves the comma in a root expres
   await expect(answer(page)).toHaveValue("3");
 });
 
-// Enable when the explicit clipboard controls are implemented.
-test.fixme("AC-60 reports a denied clipboard write and preserves the calculation", async ({
+test("AC-60 reports a denied clipboard write and preserves the calculation", async ({
   page,
 }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -253,7 +252,7 @@ test("AC-67 retains working precision in three recalled operands", async ({
   await expect(answer(page)).toHaveValue("1");
 });
 
-test.fixme("AC-68 copies a recalled working value into a fresh tab with empty memory", async ({
+test("AC-68 copies a recalled working value into a fresh tab with empty memory", async ({
   page,
 }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -275,3 +274,25 @@ test.fixme("AC-68 copies a recalled working value into a fresh tab with empty me
   await fresh.keyboard.press("Enter");
   await expect(answer(fresh)).toHaveValue("1");
 });
+
+for (const [caseId, expression, copied] of [
+  ["AC-71", "1/3", "3.333333e-1"],
+  ["AC-72", "9.999999999999999e99", "9.999999e99"],
+]) {
+  test(`${caseId} copies the visible numeric answer as reusable plain text`, async ({
+    page,
+  }) => {
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await evaluate(page, expression);
+    await button(page, "Copy Answer").click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(copied);
+    await button(page, "Clear").click();
+    await page.keyboard.press("ControlOrMeta+v");
+    await page.keyboard.press("Enter");
+    await expect(answer(page)).toHaveValue(copied.replace(/-/g, "−"));
+  });
+}

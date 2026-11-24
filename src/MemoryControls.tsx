@@ -1,4 +1,5 @@
 import { useState, type PointerEventHandler } from "react";
+import { expressionSource } from "./clipboard";
 import {
   recallOperand,
   type CalculatorState,
@@ -9,7 +10,7 @@ import {
 type StoredAnswer = Pick<
   Extract<CalculatorState, { mode: "answer" }>["result"],
   "display" | "value"
->;
+> & { source?: string };
 
 export function MemoryControls({
   state,
@@ -39,7 +40,11 @@ export function MemoryControls({
       });
       return;
     }
-    setStored({ display: answerText, value: state.result.value });
+    setStored({
+      display: answerText,
+      value: state.result.value,
+      source: expressionSource(state.expression),
+    });
     setNotice({ state, message: "Answer stored." });
   }
 

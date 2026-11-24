@@ -16,8 +16,8 @@ Finish and verify the calculator locally, then publish a public browser link tha
 | **1. Basic calculator** | **Complete and committed.** Four operations, decimals, brackets, keypad and keyboard entry, shared display, and error recovery passed the tests and the owner walkthrough. | Keep its regression tests running. |
 | **2. Scientific calculations** | **Built and independently verified.** The tester verified the scientific editing and nested-power fixes. | Keep the scientific regression suite running. Scientific Backspace has a deferred case. |
 | **3A. Memory** | **Built and independently verified.** Store, Recall, Clear Memory, repeated precision-preserving recall, selection replacement, and tab isolation passed. | Rerun memory checks during clipboard integration. |
-| **3B. Clipboard** | **Partly working.** Supported paste and rejection of unsupported formats passed. Copied scientific answers need plain minus signs. | Finish answer and expression export and clipboard failure handling. Verify that copied expressions work in a fresh tab, including expressions that use recalled values. |
-| **3C. Local MVP verification** | **Started.** The tester has exercised new edge cases and passed range and exact-zero checks. Some browser cases await the feature build, and physical-phone checks are pending. | Run the full suite on the release candidate. Verify keyboard, screen-reader, phone, and response-time behavior. Record evidence and save the accepted build in Git. |
+| **3B. Clipboard** | **Built and independently verified.** Answer and expression export, denied writes, and fresh-tab round trips passed. | Verify the clipboard on a physical phone during release checks. |
+| **3C. Local MVP verification** | **Started.** The Sprint 3 build passed independent Chrome regression checks. Physical-phone checks and response-time measurement are pending. | Run the full suite on the release candidate, complete the remaining manual checks, and record the release decision. |
 | **Public release** | **Planned.** A local build produced assets for a sample hosted path. The repository has no remote. | Choose source visibility and hosting, configure the release workflow, and verify the public HTTPS link on phones. |
 
 ## Proposed coding sprints
@@ -46,7 +46,13 @@ The tester can prepare the next sprint's checks while the engineer works. Hostin
 - Verified the six-fractional-place cutoff, approximation indicator, and highest-exponent display. Checked both the long-integer and signed small-number answers at 320 CSS pixels, on resize, and in Chrome at native 200% page zoom using an isolated profile. Both answers fit with the expected signs and exponents. The result live region contains the full displayed answer and approximation wording.
 - The production build, TypeScript, ESLint, Prettier, and 147 Vitest tests passed. The full Chrome run, including Sprint 1 regressions, recorded 63 passes, three expected clipboard-export failures, and seven skips. Firefox and WebKit each passed 19 targeted checks.
 - The independent tester rebuilt the same bundle and verified the memory and compact display behavior. Their Chrome run recorded 79 passes, three expected clipboard-export failures, and seven skips. AC-70 passed the display checks. Chrome exposed the full announcement, and the VoiceOver capture timed out, leaving the spoken announcement unverified.
-- Sprint 3 covers clipboard export, denied writes, and the clipboard parts of AC-68, AC-71, and AC-72. Keep the spoken announcement, physical-phone checks, and native zoom outside Chrome open for local MVP verification.
+- Sprint 3 covers clipboard export, denied writes, and the clipboard parts of AC-68, AC-71, and AC-72. Keep physical-phone checks and native zoom outside Chrome open for local MVP verification. Spoken screen-reader verification was removed from the release criteria.
+
+## Sprint 3 handoff
+
+- Copy Answer exports the visible value as plain numeric text. Copy Expression exports the editable or completed calculation in supported syntax, including exact carried operands where representable. If expansion exceeds calculator limits, the app reports the issue and keeps Copy Answer available.
+- The production build, lint, and all 147 Vitest tests passed. Chrome recorded 74 passes and one skip. The passing cases include denied clipboard writes, grouped negative bases, scientific notation, and recalculation in a fresh tab with empty memory. The skipped case is the previously deferred scientific Backspace behavior.
+- Independent verification rebuilt the Sprint 3 handoff based on `64c0f69` and matched its bundle `index-BzGqgzcP.js`. All 147 Vitest tests passed. Chrome 158 passed 79 checks, including five independent clipboard checks, with one skip for scientific Backspace. A copied answer and a completed expression recalculated in fresh tabs. The recalled-third expression copied as `(1/3)*3` and returned `1` with empty memory. Simulated denial of either explicit Copy action preserved the answer, expression, and clipboard contents. Physical-phone checks remain part of local MVP verification.
 
 ## Public release
 

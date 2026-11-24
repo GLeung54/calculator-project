@@ -23,6 +23,7 @@ export type CarriedOperand = {
   start: number;
   end: number;
   value: Decimal;
+  source?: string;
 };
 
 export type Expression = { text: string; carried?: readonly CarriedOperand[] };

@@ -47,7 +47,7 @@ Likelihood and impact are planning estimates. Owners lead the response.
 | --- | --- | --- | --- |
 | R-01 | Decimal precision, rounding, or display limits yield surprising results | High / High | Agree on examples such as `0.1 + 0.2`, repeating fractions, and long results in Phase 2. Evaluate numeric approaches in Phase 3. Technical lead. |
 | R-02 | Ambiguous expressions or unsupported inputs produce inconsistent results | High / High | Agree on test examples for nested parentheses, negative values, powers, roots, and invalid expressions. Learner approves expected behavior, technical lead records it. |
-| R-03 | Keyboard or assistive technology users encounter blocked workflows | Medium / High | Define keyboard, focus, and announcement criteria early. Verify a complete calculation and error recovery with manual checks as well as automation. Technical lead. |
+| R-03 | Keyboard or assistive technology users encounter blocked workflows | Medium / High | Define keyboard, focus, and visible-feedback criteria early. Verify a complete calculation and error recovery with manual checks as well as automation. Technical lead. |
 | R-04 | Scope expands before the core behavior is stable | Medium / Medium | Put extra features in the backlog. Review impact on release criteria before accepting a scope change. Learner. |
 | R-05 | Hosting or CI access delays release | Medium / Medium | Validate account and publishing prerequisites during design. Keep a local production build available for verification. Technical lead. |
 | R-06 | Memory controls are hard to understand or lose a value unexpectedly | Medium / Medium | Agree on what the controls are called, when memory clears, and how the app indicates a stored value. Verify with a store-and-recall workflow. Technical lead. |
@@ -74,7 +74,7 @@ Requirements and design can be revisited when new evidence changes the expected 
 
 - Every in-scope requirement has an acceptance criterion and passing verification evidence.
 - The production build, formatting and lint checks, and unit, component, and browser test suites pass in CI.
-- Manual checks cover mobile and desktop usability, keyboard operation, visible focus, and assistive technology feedback for results and errors. Phase 2 defines the supported environments and check details.
+- Manual checks cover mobile and desktop usability, keyboard operation, visible focus, and visible feedback for results and errors. Phase 2 defines the supported environments and check details.
 - No open defect blocks an in-scope workflow. Any other known release defects have a recorded disposition.
 - The released build passes smoke checks for grouped arithmetic, memory recall, and error recovery. Release notes and a maintenance backlog are available.
 

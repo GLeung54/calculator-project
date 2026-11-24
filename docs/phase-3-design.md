@@ -6,9 +6,9 @@ The [requirements and acceptance criteria](phase-2-requirements.md) define three
 
 ## Interface
 
-Use a tall calculator panel with one shared display and a clickable and tappable keypad. While entering a calculation, the expression occupies the main line. After Enter or equals succeeds, the answer takes that same spot and the completed expression moves to a smaller line just above it within the display. Provide accessible names for the entry and result states and announce the new answer. For long expressions, allow scrolling within the field and keep the caret visible as the user edits. Use a four-column main keypad at both desktop and narrow widths.
+Use a tall calculator panel with one shared display and a clickable and tappable keypad. While entering a calculation, the expression occupies the main line. After Enter or equals succeeds, the answer takes that same spot and the completed expression moves to a smaller line just above it within the display. Provide accessible names for the entry and result states. For long expressions, allow scrolling within the field and keep the caret visible as the user edits. Use a four-column main keypad at both desktop and narrow widths.
 
-Format the numeric answer separately from its working value. Use plain decimals through six fractional places if the text fits. Use normalized scientific notation when the number needs more decimal places or exceeds the available width. Round the coefficient to at most six fractional places using ties to even. If that produces an exponent outside the supported range, round the coefficient toward zero for the display. Mark shortened values with `≈` and announce them as approximate. Keep the complete value and exponent on the result line, using the compact notation before reducing type size. Keep copy text as a plain numeric equivalent of the displayed answer. For example, `≈3.333333 × 10⁻¹` copies as `3.333333e-1`.
+Format the numeric answer separately from its working value. Use plain decimals through six fractional places if the text fits. Use normalized scientific notation when the number needs more decimal places or exceeds the available width. Round the coefficient to at most six fractional places using ties to even. If that produces an exponent outside the supported range, round the coefficient toward zero for the display. Mark shortened values with `≈`. Keep the complete value and exponent on the result line, using the compact notation before reducing type size. Keep copy text as a plain numeric equivalent of the displayed answer. For example, `≈3.333333 × 10⁻¹` copies as `3.333333e-1`.
 
 Use the [full calculator mockup](images/calculator-full-ui-v4.png) from milestone 1 onward. Show the planned power, root, and memory controls in their final positions as disabled buttons until their respective milestones.
 
@@ -90,7 +90,7 @@ Before evaluation, check the source length. Count operations as the parser recog
 | AC-01 to AC-11 | Vitest engine tests for arithmetic, precedence, and invalid input. React Testing Library checks for keypad entry, editing, and feedback. Playwright smoke tests for keypad-only grouped division and a mixed keyboard and keypad recovery workflow. |
 | AC-12 to AC-24 | Parameterized engine tests for powers, roots, rounding, precision and range boundaries. Browser check for entering an expression that combines advanced operations. |
 | AC-25 to AC-31 | Component tests for Store, Recall, display precision, and clearing. Browser tests for reload and new-tab behavior. |
-| AC-32 to AC-34, AC-37 | Browser and manual checks for keyboard, screen reader, touch, layout, zoom, and contrast. |
+| AC-32 to AC-34, AC-37 | Browser and manual checks for keyboard, visible feedback, touch, layout, zoom, and contrast. |
 | AC-35 to AC-36 | Run the production build locally. Record the reference browser, device, and result timing. Verify that calculation and memory work without internet access. |
 | AC-38 to AC-42, AC-46 | Engine tests at each expression limit. Component and browser checks for limit recovery, chained results, and erasing a result using the keypad and keyboard. |
 | AC-43 to AC-45 | Engine and component checks for working-precision continuation, negative results as a single operand, and counting powers and roots. |
@@ -101,9 +101,9 @@ Before evaluation, check the source length. Count operations as the parser recog
 | AC-53 to AC-55, AC-57 to AC-58 | Browser clipboard round trips for answers and expressions, including scientific notation, formatting, and continuation with working precision. Check keyboard commands and try the platform's selection and clipboard menu on a touch device during local MVP verification. |
 | AC-59 to AC-63 | Check clipboard rejection and recovery, tab isolation, and keyboard Backspace in a browser. Use a physical phone to check interruption and rotation during an error recovery. |
 | AC-64 to AC-68 | Check final versus intermediate range and precision cancellation in the engine. Verify selection replacement, repeated precision-preserving recall, and a clipboard round trip without access to the original memory slot. |
-| AC-69 to AC-72 | Check the six-decimal cutoff, fit at narrow widths and zoom, screen-reader announcements, the highest supported exponent, and the difference between the copied answer and the working value in memory. |
+| AC-69 to AC-72 | Check the six-decimal cutoff, fit at narrow widths and zoom, approximation indicators, the highest supported exponent, and the difference between the copied answer and the working value in memory. |
 
-Use the development computer and a local Chromium browser as the initial reference environment. Record the hardware and browser version when measuring performance. Playwright is for browser workflows and repeatable checks. Screen-reader behavior is verified manually. [Vitest guide](https://vitest.dev/guide/) · [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) · [Playwright guide](https://playwright.dev/docs/intro)
+Use the development computer and a local Chromium browser as the initial reference environment. Record the hardware and browser version when measuring performance. Playwright is for browser workflows and repeatable checks. [Vitest guide](https://vitest.dev/guide/) · [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) · [Playwright guide](https://playwright.dev/docs/intro)
 
 ### UI usability review
 

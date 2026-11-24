@@ -133,10 +133,6 @@ for (const [id, calculation, displayed, plainText] of [
     await expect(entry(page)).toHaveValue(displayed);
     await page.keyboard.press("Enter");
     await expect(result(page)).toHaveValue(displayed);
-    test.fail(
-      true,
-      "Native copy currently exports the display's Unicode minus signs.",
-    );
     expect(copied).toBe(plainText);
   });
 }
@@ -167,7 +163,7 @@ test.fixme("AC-46 editing a scientific answer with Backspace keeps its exponent"
   await expect(result(page)).toHaveValue("1.23e20");
 });
 
-test.fixme("AC-57 copies the completed expression independently from its answer", async ({
+test("AC-57 copies the completed expression independently from its answer", async ({
   page,
 }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -181,7 +177,7 @@ test.fixme("AC-57 copies the completed expression independently from its answer"
   await expect(result(page)).toHaveValue("0.35");
 });
 
-test.fixme("AC-58 copies a continuation with its original working precision", async ({
+test("AC-58 copies a continuation with its original working precision", async ({
   page,
 }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -196,7 +192,7 @@ test.fixme("AC-58 copies a continuation with its original working precision", as
   await expect(result(page)).toHaveValue("1");
 });
 
-test.fixme("REQ-12 exports a negative scientific power base with its grouping intact", async ({
+test("REQ-12 exports a negative scientific power base with its grouping intact", async ({
   page,
 }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -211,7 +207,7 @@ test.fixme("REQ-12 exports a negative scientific power base with its grouping in
   await expect(result(page)).toHaveValue("4e40");
 });
 
-test.fixme("REQ-12 explains when copying exact carried precision would exceed the operation limit", async ({
+test("REQ-12 explains when copying exact carried precision would exceed the operation limit", async ({
   page,
 }) => {
   await calculate(page, "1/3");
