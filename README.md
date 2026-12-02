@@ -40,6 +40,6 @@ Sprint 1 fixes decimal editing of scientific answers, blocks a third nested powe
 
 Sprint 2 adds tab-local memory and compact answers. Each recalled operand retains its working precision, and the answer line marks shortened values with `≈`. See the [Sprint 2 handoff](docs/completion-plan-2026-11-24.md#sprint-2-handoff) for verification.
 
-**Next step** · Sprint 4 final verification and release setup. Sprint 3 clipboard export passed independent Chrome verification. Physical-phone checks remain part of local MVP verification. See the [Sprint 3 handoff](docs/completion-plan-2026-11-24.md#sprint-3-handoff).
+**Next step** · Sprint 4 final verification and GitHub Pages setup. Public source is approved and the release workflow is prepared locally. Connect the public GitHub repository, finish local verification, then check the deployed build on a physical phone before sharing the link. See the [Sprint 4 release checklist](docs/completion-plan-2026-11-24.md#sprint-4-release-checklist).
 
 For a new chat, open this project folder and ask it to read this README and the document relevant to the task. Give it one outcome to work toward, such as a read-only review of the proof-of-concept acceptance cases.

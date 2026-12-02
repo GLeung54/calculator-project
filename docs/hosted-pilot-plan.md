@@ -1,6 +1,6 @@
 # Hosted calculator pilot
 
-**Status** · Proposed release requirements for review. The first hosted release follows local MVP verification.
+**Status** · The project owner approved public source on November 24, 2026. The pilot will use GitHub Pages with GitHub Actions. The public repository has been created. The first deployment is pending.
 
 ## Pilot scope
 
@@ -21,15 +21,13 @@ Share a browser link with testers outside the local development environment. The
 
 ## Hosting and setup
 
-The proposed default for a public pilot is **GitHub Pages with GitHub Actions**. Pages serves static site files from a GitHub repository. GitHub Free supports Pages for public repositories, and the default `github.io` address avoids a custom-domain setup. Anyone with the public pilot URL can visit it. GitHub also documents logging visitor IP addresses for security purposes. [GitHub Pages overview](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-
-If the pilot needs to be invite-only or the source needs to remain private, decide those two things separately before choosing the host. A private source repository can still produce a public site. Private GitHub Pages publishing is an Enterprise Cloud option, so an invite-only pilot should use an access-controlled static host unless an eligible GitHub organization is available. [GitHub Pages site visibility](https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site)
+Pages serves static site files from a GitHub repository. GitHub Free supports Pages for public repositories, and the default `github.io` address avoids a custom-domain setup. Anyone with the public pilot URL can visit it. GitHub also documents logging visitor IP addresses for security purposes. [GitHub Pages overview](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
 
 | Setup | What is needed |
 | --- | --- |
-| Repository | A project-owned GitHub repository with the approved visibility, the local Git remote connected, and a release operator who can configure the host. The local repository currently has no configured remote. Review committed files and history before a first public push. |
-| Site path | Use the provider's HTTPS address for the pilot. For a GitHub Pages project site at `/<repository>/`, build Vite with that exact base path. Set the Vite base to `/` if the host serves the app at the domain root. [Vite static deployment guide](https://vite.dev/guide/static-deploy.html) |
-| Build and publish | On GitHub Pages, choose GitHub Actions as the publishing source. Use a build and test job and a separate deploy job. Trigger the first deployment manually from the approved revision. Give the deploy job the Pages and identity-token permissions GitHub requires and publish the tested `dist/` artifact. The production host serves those files directly. [GitHub Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) |
+| Repository | Use the public [calculator-project repository](https://github.com/GLeung54/calculator-project). The release operator needs permission to push and configure Pages. Review committed files and history before the first public push. |
+| Site path | The release build uses Vite's relative base (`./`). The same files work in the local production preview and under the repository path on GitHub Pages. [Vite relative base](https://vite.dev/guide/build.html#relative-base) |
+| Build and publish | Under **Settings → Pages**, choose **GitHub Actions** as the source. On the **Actions** tab, manually run [Deploy calculator to GitHub Pages](../.github/workflows/deploy-pages.yml) from the ref pointing to the approved revision. The workflow runs the checks before deploying the tested `dist/` artifact. [GitHub Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) |
 | Browser verification | The existing Playwright configuration launches a local preview. Keep it for regression tests. For the hosted smoke test, use the actual pilot URL. A configurable browser test URL is an option if we later automate that check. |
 | Release record and recovery | Keep the pilot URL, version or release identifier, source commit, workflow run, check results, known issues, and feedback contact in one record. Preserve a known-good commit or artifact so the release operator can redeploy it. |
 
@@ -48,4 +46,4 @@ If the pilot needs to be invite-only or the source needs to remain private, deci
 
 ## Release decisions
 
-The project owner chooses the pilot audience, whether source code can be public, and the person who can publish and withdraw releases. The engineer can prepare the build workflow once those choices identify a host and repository. Deploy an approved local MVP commit, run the hosted smoke checklist, then share the verified URL with testers.
+The pilot URL and source repository will both be public. Confirm which GitHub account will own the repository and who will publish and withdraw releases. Deploy an approved local MVP commit, run the hosted smoke checklist, then share the verified URL with testers.

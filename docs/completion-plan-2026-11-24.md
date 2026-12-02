@@ -7,7 +7,7 @@ Finish and verify the calculator locally, then publish a public browser link tha
 - Milestone 1 passed automated checks and the project owner's walkthrough. Its Git checkpoint is `2d227c8`.
 - Milestone 2 and the Sprint 1 follow-up fixes passed independent verification. Scientific answer editing, nested-power blocking, and unsupported paste rejection are ready for the Sprint 2 baseline.
 - The Sprint 1 tester run passed 138 unit and component tests. Chrome recorded 48 passes, 3 expected failures, and 10 skips. The expected failures concern answer export. Memory workflows, other clipboard features, and physical-phone checks are pending.
-- The hosted pilot will be public. The local repository has no configured remote, and source visibility remains open.
+- The hosted pilot and source repository will both be public. The project owner created [calculator-project on GitHub](https://github.com/GLeung54/calculator-project).
 
 ## Feature milestones
 
@@ -18,7 +18,7 @@ Finish and verify the calculator locally, then publish a public browser link tha
 | **3A. Memory** | **Built and independently verified.** Store, Recall, Clear Memory, repeated precision-preserving recall, selection replacement, and tab isolation passed. | Rerun memory checks during clipboard integration. |
 | **3B. Clipboard** | **Built and independently verified.** Answer and expression export, denied writes, and fresh-tab round trips passed. | Verify the clipboard on a physical phone during release checks. |
 | **3C. Local MVP verification** | **Started.** The Sprint 3 build passed independent Chrome regression checks. Physical-phone checks and response-time measurement are pending. | Run the full suite on the release candidate, complete the remaining manual checks, and record the release decision. |
-| **Public release** | **Planned.** A local build produced assets for a sample hosted path. The repository has no remote. | Choose source visibility and hosting, configure the release workflow, and verify the public HTTPS link on phones. |
+| **Public release** | **In preparation.** Public source is approved and GitHub Pages is selected. The deployment workflow is prepared locally. | Connect the GitHub repository, verify the candidate, and test the public HTTPS link on phones after deployment. |
 
 ## Proposed coding sprints
 
@@ -54,9 +54,18 @@ The tester can prepare the next sprint's checks while the engineer works. Hostin
 - The production build, lint, and all 147 Vitest tests passed. Chrome recorded 74 passes and one skip. The passing cases include denied clipboard writes, grouped negative bases, scientific notation, and recalculation in a fresh tab with empty memory. The skipped case is the previously deferred scientific Backspace behavior.
 - Independent verification rebuilt the Sprint 3 handoff based on `64c0f69` and matched its bundle `index-BzGqgzcP.js`. All 147 Vitest tests passed. Chrome 158 passed 79 checks, including five independent clipboard checks, with one skip for scientific Backspace. A copied answer and a completed expression recalculated in fresh tabs. The recalled-third expression copied as `(1/3)*3` and returned `1` with empty memory. Simulated denial of either explicit Copy action preserved the answer, expression, and clipboard contents. Physical-phone checks remain part of local MVP verification.
 
+## Sprint 4 release checklist
+
+Start from the verified Sprint 3 checkpoint `9cba2dc`. Sprint 4 covers release setup, verification, and fixes for any issue that prevents the pilot from meeting its acceptance criteria.
+
+1. **Engineer and tester, in parallel.** The engineer verifies a clean production build and sets up GitHub Pages. The tester runs the full regression suite on the production candidate, measures response time against AC-35 (95th percentile at or below 100 ms), and verifies keyboard entry, visible focus, narrow layout, and 200% zoom. Record the existing scientific Backspace skip and confirm that the required Backspace behavior in AC-46 passes.
+2. **Engineer, after local verification and owner approval to publish.** Deploy the exact verified Git revision to a public HTTPS URL. Record the deployed commit and document how to withdraw the first release or restore a previous one when available.
+3. **Tester, after deployment.** Open the actual link signed out on desktop and on a physical phone. Use a messaging app and a separate network to check the path friends will take. Verify keypad calculations and error recovery after rotation, answer display, copy and paste with recalculation, memory reset on reload, and the remaining hosted smoke checks. Test both iPhone Safari and Android Chrome where devices are available and record which devices were checked.
+4. **Project owner, after hosted verification.** Review the test results and share the verified link. Close the sprint with the live URL, deployed Git revision, test results, and any deferred checks recorded.
+
 ## Public release
 
-1. **Choose hosting and source visibility.** If the source can be public, the planned route is GitHub Pages with GitHub Actions. If the source should remain private, choose a host that can publish the app publicly from a private repository. Hosting setup can proceed during feature work.
+1. **Connect GitHub.** Use a public repository and GitHub Pages with GitHub Actions. Confirm the owning account and review committed files and history before pushing.
 2. **Deploy the accepted build.** Connect the repository, configure the build to run checks before publishing, and deploy the approved revision to a public HTTPS URL.
 3. **Try the actual shared link.** Open it signed out on a desktop and a physical phone, using cellular data or a different network. Test Safari on iPhone and Chrome on Android where available. Check keypad entry, memory, clipboard, and reload. Try opening the link from the messaging app testers will use.
 4. **Share the URL.** Send the verified link to family and friends. Record the published revision and how to withdraw or restore the site.
